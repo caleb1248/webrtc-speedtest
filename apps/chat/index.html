@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>hi</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" />
+    <style>
+      :root {
+        --bg: #ffffff;
+        --fg: #1f2328;
+        --muted: #6e7781;
+        --border: #d0d7de;
+        --user-bg: #eef2f7;
+        --accent: #2f6feb;
+        --error: #cf222e;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #16181c;
+          --fg: #e6e6e6;
+          --muted: #8b949e;
+          --border: #30363d;
+          --user-bg: #23272e;
+          --accent: #4c8dff;
+          --error: #ff7b72;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+      }
+      #login {
+        margin: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: min(320px, 100% - 32px);
+      }
+      #chat {
+        display: none;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+      }
+      #messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px;
+      }
+      #messages > div {
+        max-width: 760px;
+        margin: 0 auto 16px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+      .user,
+      .error {
+        white-space: pre-wrap;
+      }
+      .assistant > :first-child {
+        margin-top: 0;
+      }
+      .assistant > :last-child {
+        margin-bottom: 0;
+      }
+      .assistant pre {
+        background: var(--user-bg);
+        padding: 10px 14px;
+        border-radius: 8px;
+        overflow-x: auto;
+        position: relative;
+      }
+      .assistant pre .copy {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        display: flex;
+        padding: 8px;
+        color: var(--muted);
+        background: var(--bg);
+        border-color: var(--border);
+        transition:
+          color 0.15s,
+          background-color 0.15s,
+          border-color 0.15s;
+      }
+      .assistant pre .copy:hover {
+        color: var(--fg);
+        background: var(--user-bg);
+        border-color: var(--muted);
+      }
+      .assistant code {
+        font-family: ui-monospace, "JetBrains Mono", monospace;
+        font-size: 0.9em;
+      }
+      .assistant pre span {
+        color: var(--shiki-light);
+      }
+      @media (prefers-color-scheme: dark) {
+        .assistant pre span {
+          color: var(--shiki-dark);
+        }
+      }
+      .assistant :not(pre) > code {
+        background: var(--user-bg);
+        padding: 1px 4px;
+        border-radius: 4px;
+      }
+      .assistant .katex-display {
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 2px 0;
+      }
+      .assistant .math-error {
+        color: var(--error);
+      }
+      .assistant table {
+        border-collapse: collapse;
+      }
+      .assistant th,
+      .assistant td {
+        border: 1px solid var(--border);
+        padding: 4px 8px;
+      }
+      .assistant a {
+        color: var(--accent);
+      }
+      .user {
+        background: var(--user-bg);
+        padding: 10px 14px;
+        border-radius: 12px;
+      }
+      .error {
+        color: var(--error);
+      }
+      #composer {
+        display: flex;
+        gap: 8px;
+        max-width: 760px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 12px 16px 16px;
+      }
+      input,
+      textarea,
+      button {
+        font: inherit;
+        color: inherit;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px 12px;
+      }
+      textarea {
+        flex: 1;
+        resize: none;
+        max-height: 200px;
+      }
+      button {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: white;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      #attach {
+        display: flex;
+        align-items: center;
+        color: var(--muted);
+        background: var(--bg);
+        border-color: var(--border);
+      }
+      #attach:hover,
+      #search:hover {
+        color: var(--fg);
+      }
+      #search {
+        display: flex;
+        align-items: center;
+        color: var(--muted);
+        background: var(--bg);
+        border-color: var(--border);
+      }
+      #search[aria-pressed="true"] {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+      #attachments {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        max-width: 760px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 12px 16px 0;
+      }
+      .attachment {
+        position: relative;
+      }
+      .attachment img {
+        display: block;
+        width: 64px;
+        height: 64px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+      }
+      .attachment .remove {
+        position: absolute;
+        top: -6px;
+        right: -6px;
+        width: 20px;
+        height: 20px;
+        padding: 0;
+        border-radius: 50%;
+        line-height: 1;
+        font-size: 14px;
+        color: var(--fg);
+        background: var(--bg);
+        border-color: var(--border);
+      }
+      .user .images {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .user .images:not(:last-child) {
+        margin-bottom: 8px;
+      }
+      .user .images img {
+        max-width: min(240px, 100%);
+        max-height: 240px;
+        border-radius: 8px;
+      }
+      #chat.dragging {
+        outline: 2px dashed var(--accent);
+        outline-offset: -8px;
+      }
+      #status {
+        color: var(--muted);
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <form id="login">
+      <input
+        id="password"
+        type="password"
+        placeholder="Password"
+        autocomplete="current-password"
+        required
+        autofocus
+      />
+      <button id="connect">Connect</button>
+      <p id="status"></p>
+    </form>
+    <div id="chat">
+      <div id="messages"></div>
+      <div id="attachments" style="display: none"></div>
+      <form id="composer">
+        <button id="attach" type="button" aria-label="Attach images" title="Attach images">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+        </button>
+        <input id="file" type="file" accept="image/*" multiple hidden />
+        <button id="search" type="button" aria-label="Web search" aria-pressed="false" title="Web search off">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+        </button>
+        <textarea id="input" rows="1" placeholder="Message…"></textarea>
+        <button id="send">Send</button>
+      </form>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked-highlight@2.2.1/lib/index.umd.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+    <!-- Adds \ce and \pu for chemistry. -->
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/mhchem.min.js"></script>
+    <script type="module" src="./client.ts"></script>
+  </body>
+</html>

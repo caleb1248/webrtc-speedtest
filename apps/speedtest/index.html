@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebRTC speed test</title>
+    <style>
+      body {
+        font-family: sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <script
+      src="https://cdn.jsdelivr.net/npm/eruda"
+      onload="eruda.init()"
+    ></script>
+    <h1>Webrtc speed test</h1>
+    <button id="start">Start test</button>
+    <p id="status"></p>
+    <p>Latency: <span id="latency">0</span>ms</p>
+    <p>Download speed: <span id="download-speed">0</span>kilobytes/second</p>
+    <p>Upload speed: <span id="upload-speed">0</span>kilobytes/second</p>
+    <script type="module" src="./client.ts"></script>
+  </body>
+</html>
